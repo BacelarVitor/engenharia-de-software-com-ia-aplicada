@@ -67,23 +67,28 @@ async function runInference(tensor) {
 // O próximo yield só acontece quando o for pede o próximo item.
 // Assim a gente não monta um array só para, em seguida, percorrer esse array de novo.
 function * processPredictions({ boxes, scores, classes }, originalWidth, originalHeight) {
-    const threshold = 0.5;
+    const threshold = 0.4;
     for (let index = 0; index < scores.length; index++) {
         // Confiança baixa: ignora e segue para a próxima caixa.
         if (scores[index] < threshold) continue;
 
-        const label = _labels[classes[index]];
+        // A classe chega como 33.0. Math.round evita _labels[33.2] === undefined.
+        const label = _labels[Math.round(classes[index])];
         // O pato do desenho é parecido com uma pipa. O COCO não tem classe "duck",
         // então o exercício filtra a classe "kite".
         if (label !== 'kite') continue;
 
-        // Cada caixa são 4 números seguidos. Este modelo (agnostic NMS do TensorFlow)
-        // costuma entregar [ymin, xmin, ymax, xmax], todos entre 0 e 1.
-        // Se a mira sair no eixo trocado, a ordem real é [xmin, ymin, xmax, ymax]:
-        // aí o primeiro número multiplica a largura, não a altura.
-        const [ymin, xmin, ymax, xmax] = boxes.slice(index * 4, (index + 1) * 4);
-        const x = (xmin + xmax) / 2 * originalWidth;
-        const y = (ymin + ymax) / 2 * originalHeight;
+        // Cada caixa são 4 números entre 0 e 1, nesta ordem: [x1, y1, x2, y2].
+        // x é a horizontal (multiplica a largura). y é a vertical (multiplica a altura).
+        // Tratar o primeiro número como ymin manda a mira para o chão e gasta a munição.
+        let [x1, y1, x2, y2] = boxes.slice(index * 4, (index + 1) * 4);
+        x1 *= originalWidth;
+        x2 *= originalWidth;
+        y1 *= originalHeight;
+        y2 *= originalHeight;
+
+        const x = x1 + (x2 - x1) / 2;
+        const y = y1 + (y2 - y1) / 2;
 
         // Entrega o centro da caixa e pausa até o for...of pedir o próximo.
         yield { x, y, score: scores[index].toFixed(2), label };

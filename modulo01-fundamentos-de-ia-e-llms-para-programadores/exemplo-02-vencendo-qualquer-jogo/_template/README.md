@@ -90,6 +90,6 @@ Dois problemas impediam o projeto de compilar e rodar. Os dois foram ajustados n
 1. **`await loadModelAndLabels()` no topo do arquivo.** O webpack empacota esse worker como script clássico. Script clássico não tem `await` solto fora de uma função. O build parava com `Top-level-await is only supported in EcmaScript Modules`. A chamada agora é `loadModelAndLabels()` sem `await`, igual ao restante do exemplo. O `onmessage` já ignora o frame enquanto `_model` ainda é `null`, então os primeiros 200 ms não quebram nada.
 2. **Um `np` no fim do arquivo.** Era um texto sobrando. O arquivo até parseava, mas na hora de executar virava `ReferenceError: np is not defined` dentro do worker.
 
-Um ponto para testar jogando, não no build: a ordem dos 4 números da caixa. O código trata como `[ymin, xmin, ymax, xmax]`, que é o formato do NMS do TensorFlow (o `model.json` tem `agnostic_nms`). O gabarito da parte 02 trata o primeiro número como X e multiplica pela largura. Se a mira acertar o eixo trocado, inverta: o primeiro número multiplica `originalWidth`, o segundo multiplica `originalHeight`.
+A caixa vem como `[x1, y1, x2, y2]`, com o primeiro número na horizontal. Tratar o primeiro número como `ymin` joga a mira no chão: o jogo gasta as 3 balas fora do pato e a rodada acaba em "You Lose". O centro certo é `x` vezes a largura e `y` vezes a altura. O limiar usado é 0,4.
 
 O HUD mostra `Score:` com a confiança do modelo (`0.73`), não com os pontos do Duck Hunt. Isso vem do `layout.js`, que usa `data.score` nesse texto.
