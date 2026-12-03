@@ -1,12 +1,15 @@
 import { View } from './View.js';
 
+// Grade de produtos. Não sabe o que é recomendação:
+// recebe um array e desenha na ordem em que ele chegou.
+// Quem ordena é o worker.
 export class ProductView extends View {
-    // DOM elements
     #productList = document.querySelector('#productList');
 
+    // NodeList dos botões "Buy Now". É refeita toda vez que a grade é redesenhada.
     #buttons;
-    // Templates and callbacks
     #productTemplate;
+    // Função do ProductController: recebe o produto clicado.
     #onBuyProduct;
 
     constructor() {
@@ -18,8 +21,9 @@ export class ProductView extends View {
         this.#productTemplate = await this.loadTemplate('./src/view/templates/product-card.html');
     }
 
+    // `user.id` ausente (ninguém selecionado) desabilita os botões.
+    // Com usuário, habilita.
     onUserSelected(user) {
-        // Enable buttons if a user is selected, otherwise disable them
         this.setButtonsState(user.id ? false : true);
     }
 
@@ -27,7 +31,10 @@ export class ProductView extends View {
         this.#onBuyProduct = callback;
     }
 
+    // `disableButtons` default true: a primeira pintura, sem usuário, não deixa comprar.
+    // Na recomendação o controller passa false.
     render(products, disableButtons = true) {
+        // O init() é async. Se render rodar antes do template chegar, não desenha.
         if (!this.#productTemplate) return;
         const html = products.map(product => {
             return this.replaceTemplate(this.#productTemplate, {
@@ -36,6 +43,8 @@ export class ProductView extends View {
                 category: product.category,
                 price: product.price,
                 color: product.color,
+                // O card guarda o produto inteiro (inclusive score, se existir)
+                // no atributo data-product. A tela não mostra o score.
                 product: JSON.stringify(product)
             });
         }).join('');
@@ -43,11 +52,12 @@ export class ProductView extends View {
         this.#productList.innerHTML = html;
         this.attachBuyButtonListeners();
 
-        // Disable all buttons by default
         this.setButtonsState(disableButtons);
     }
 
     setButtonsState(disabled) {
+        // Se ainda não há NodeList, busca uma vez. attachBuyButtonListeners
+        // sempre reatribui #buttons antes desta chamada vinda do render.
         if (!this.#buttons) {
             this.#buttons = document.querySelectorAll('.buy-now-btn');
         }
@@ -59,11 +69,12 @@ export class ProductView extends View {
     attachBuyButtonListeners() {
         this.#buttons = document.querySelectorAll('.buy-now-btn');
         this.#buttons.forEach(button => {
-
             button.addEventListener('click', (event) => {
+                // data-product é o JSON colocado no template.
                 const product = JSON.parse(button.dataset.product);
                 const originalText = button.innerHTML;
 
+                // Feedback de meio segundo: o botão fica verde com "Added".
                 button.innerHTML = '<i class="bi bi-check-circle-fill"></i> Added';
                 button.classList.remove('btn-primary');
                 button.classList.add('btn-success');
@@ -73,7 +84,6 @@ export class ProductView extends View {
                     button.classList.add('btn-primary');
                 }, 500);
                 this.#onBuyProduct(product, button);
-
             });
         });
     }

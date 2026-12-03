@@ -11,10 +11,12 @@
 </head>
 
 <body>
+    <!-- A página não tem framework. Os ids abaixo são o contrato com as views. -->
     <div class="main">
         <h1>E-commerce Recommendation System</h1>
 
         <div class="row mt-3">
+            <!-- Coluna da pessoa: UserView lê #userSelect, #userAge e #pastPurchasesList. -->
             <div class="col-md-4">
                 <div class="card mb-4">
                     <div class="card-header">
@@ -45,6 +47,7 @@
                 </div>
             </div>
 
+            <!-- Coluna do modelo: ModelTrainingView lê os dois botões e a lista de compras. -->
             <div class="col-md-4">
                 <div class="card mb-4">
                     <div class="card-header">
@@ -56,6 +59,7 @@
                                 <button id="trainModelBtn" class="btn btn-primary train-model-btn">
                                     <i class="bi bi-cpu"></i> Train Model
                                 </button>
+                                <!-- disabled de propósito: só libera depois do treino e de um usuário escolhido. -->
                                 <button disabled id="runRecommendationBtn" class="btn btn-success train-model-btn">
                                     <i class="bi bi-cpu"></i> Run Recommendation
                                 </button>
@@ -77,13 +81,16 @@
             </div>
         </div>
 
+        <!-- ProductView esvazia e reenche #productList. A ordem dos cards é a ordem da recomendação. -->
         <h3 class="">Products</h3>
         <div class="row" id="productList">
         </div>
     </div>
 
 
+    <!-- tfjs-vis cria a global `tfvis`, usada só para desenhar o gráfico. O treino roda no worker. -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-vis@1.5.1/dist/tfjs-vis.umd.min.js"></script>
+    <!-- type="module" libera import/export e o await do topo de src/index.js. -->
     <script type="module" src="./src/index.js"></script>
 </body>
 
