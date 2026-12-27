@@ -22,7 +22,7 @@ async function trainModel(inputXs, outputYs) {
     /// Se a informação chegou nesse neuronio é positiva, passa para frente!
     // se for zero ou negativa, pode jogar fora, nao vai servir para nada
     const tamanhoEntrada = inputXs.shape[1]
-    model.add(tf.layers.dense({ inputShape: [tamanhoEntrada], units: 80, activation: 'relu' }))
+    model.add(tf.layers.dense({ inputShape: [tamanhoEntrada], units: 150000, activation: 'relu' }))
 
     // Saída: 3 neuronios
     // um para cada categoria (premium, medium, basic)
@@ -32,7 +32,7 @@ async function trainModel(inputXs, outputYs) {
 
     // Compilando o modelo
     // optimizer Adam ( Adaptive Moment Estimation)
-    // é um treinador pessoal moderno para redes neurais:
+    // é um treinador pessoal moderno para redes neurais: s
     // ajusta os pesos de forma eficiente e inteligente
     // aprender com historico de erros e acertos
 
@@ -62,7 +62,7 @@ async function trainModel(inputXs, outputYs) {
         outputYs,
         {
             verbose: 0,
-            epochs: 100,
+            epochs: 500,
             shuffle: true,
             callbacks: {
                 onEpochEnd: (epoch, log) => console.log(
@@ -98,7 +98,8 @@ const outputYs = tf.tensor2d(tensorLabels)
 // dos dados
 const model = await trainModel(inputXs, outputYs)
 
-const pessoa = { nome: 'Vitor', idade: 29, cor: 'Azul', localizacao: 'São Paulo' }
+// const pessoa = { nome: 'Gabriel', idade: 40, cor: 'Vermelho', localizacao: 'Florianopolis' }
+const pessoa = { nome: 'Auris', idade: 61, cor: 'Preto', localizacao: 'São Paulo' }
 const pessoaTensorNormalizado = [vetorDaPessoa(pessoa)]
 
 const predictions = await predict(model, pessoaTensorNormalizado)
